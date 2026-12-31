@@ -154,3 +154,31 @@ ja, en, de, it, sv, es, la, is, fi, nl, fr, ru, ko, zh_tw, sa, pt, hi, lzh, ojp,
 - This restart requirement is scoped to the optional leaderboard PlaceholderAPI integration; it does not redefine reload behavior for unrelated TreasureRun modules.
 - Debug/demo commands are protected by operator permission and config flags.
 - TreasureRun's core gameplay is exposed through Spigot commands. The optional ranking-api module is documented separately and includes OpenAPI contract verification for its read-only HTTP boundary.
+
+## Administrator update text
+
+Checks are off by default. This version checks GitHub Releases only.
+Stop the server and back up the installed JAR, config.yml and messages.yml.
+Keep updateNotifier.enabled, timeouts and the link in config.yml. To customize
+the notice, merge this example into plugins/TreasureRun/messages.yml without
+duplicating the section.
+
+```yaml
+updateNotifier:
+  message: "&e[TreasureRun] %current_version% -> %new_version% %link%"
+```
+
+An absent key preserves the old config.yml message or the built-in default.
+Explicit null, blank or non-string text at the selected key disables notices.
+Restart, check the console and test with an administrator and an ordinary player.
+To restore the legacy text, remove only `message` under `updateNotifier` in
+`messages.yml`. Keep other settings. If no children remain, remove the section
+or use `updateNotifier: {}`. A bare `updateNotifier:` is null and stops notices.
+Restart to apply the change. For a full rollback, stop
+the server and restore the previous JAR and both backed-up files.
+
+### First game
+No external or DeathRun map is needed. An admin runs `/treasurerun create`,
+2–8 players each run `/treasurerun join`, then the admin runs
+`/treasurerun status` and `/treasurerun start`. If treasurerun_arena is
+refused, preserve it and try a clean test server. Never invent ownership markers.
