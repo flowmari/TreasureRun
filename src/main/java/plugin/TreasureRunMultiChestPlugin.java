@@ -1300,16 +1300,19 @@ public class TreasureRunMultiChestPlugin extends JavaPlugin implements Listener,
         "https://github.com/flowmari/TreasureRun/releases"
     );
 
-    String message = java.util.Optional.ofNullable(
-        getConfig().getString(
-            "updateNotifier.message",
-            "&e[TreasureRun] Update available: "
-                + "%current_version% -> %new_version% %link%"
-        )
-    ).orElse(
-        "&e[TreasureRun] Update available: "
-            + "%current_version% -> %new_version% %link%"
-    );
+    // Read messages.yml strictly. Existing config.yml is the legacy fallback.
+    plugin.update.UpdateNotifierMessageResolver.Resolution resolution =
+        plugin.update.UpdateNotifierMessageResolver.resolveInstalled(
+            getDataFolder().toPath(),
+            getConfig().get("updateNotifier.message", null)
+        );
+    if (!resolution.usable()) {
+      getLogger().warning(
+          "[UpdateNotifier] disabled due to notifier configuration: " + resolution.error()
+      );
+      return;
+    }
+    String message = resolution.template();
 
     plugin.update.RemoteReleaseLookup releaseLookup =
         new plugin.update.GitHubReleaseLookup(
